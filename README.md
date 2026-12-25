@@ -14,7 +14,7 @@ A one-thumb trash game for phone, tablet and computer.
 - When the glove is charged, use it to push the whole pile down.
 - If anything hits the floor, you take it out. That is the rule of the house.
 
-There are 150 levels in 15 kitchens, 20 kinds of trash and three bins. Keep the pile low to earn up to three stars, and open the level map to play an old level again. There is also an endless pile, a daily pile that is the same for everyone, and a mode for passing one phone around with friends.
+There are 150 levels in 15 kitchens, 20 kinds of trash and three bins. Keep the pile low to earn up to three stars (always three if nothing sticks out of the bin), and open the level map to play an old level again. There is also an endless pile, a daily pile that is the same for everyone, and a mode for passing one phone around with friends.
 
 ## Good to know
 
