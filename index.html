@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Not My Turn</title>
+<meta name="claude:search" content="Not My Turn is a one-thumb physics puzzle game. Each level gives you a heap of trash: choose what goes next, drop it in a nervous kitchen bin, crush matching things together, and get it all in without anything hitting the floor. Bright kitchen, cartoon sticker art. It has 150 levels with stars, an endless pile, a daily pile and pass-the-phone for two to four players. Similar to tidy-up, packing and stacking games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A one-thumb trash game. Get the whole heap in the bin. If anything hits the floor, you take it out.">
+<meta name="theme-color" content="#4fc3b5">
+<meta property="og:title" content="Not My Turn">
+<meta property="og:description" content="Get the whole heap in the bin. If anything hits the floor, you take it out. 150 levels.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://blaster3900.github.io/not-my-turn/preview.png">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
+<style>
+:root{color-scheme:light;--ink:#231a2e;--wall:#4fc3b5;--red:#f0503c;--sun:#ffd23f;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--wall);color:var(--ink);font:900 16px/1.35 Nunito,system-ui,sans-serif;overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,.big{font-family:"Titan One","Arial Rounded MT Bold",Nunito,sans-serif;font-weight:400;line-height:1;margin:0}
+button{font:inherit;color:var(--ink);cursor:pointer;border:3px solid var(--ink);border-radius:18px;background:var(--paper);min-height:48px;padding:10px 16px;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+button[disabled]{opacity:.45;cursor:default}
+.go{background:var(--sun);font:400 24px/1 "Titan One","Arial Rounded MT Bold",sans-serif;min-height:62px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#hud button{pointer-events:auto}
+#score{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);text-align:center}
+#num{font-size:clamp(64px,13vh,104px);color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;display:block}
+#num.bump{animation:bump .22s}
+#sub{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:2px 14px;font-size:15px;white-space:nowrap}
+#tools{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:grid;gap:10px}
+.ic{width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center}
+.ic svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#next{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:86px;padding:4px 4px 6px;border-radius:22px;font-size:14px;line-height:1.1}
+#next canvas{width:72px;height:66px;display:block;margin:auto}
+#push{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(var(--tray,0px) + max(18px,env(safe-area-inset-bottom)));width:92px;height:92px;border-radius:50%;padding:0;font-size:14px;line-height:1.05;background:conic-gradient(var(--sun) calc(var(--p)*1turn),#d9d2c6 0)}
+.lvl #push{bottom:auto;top:max(12px,env(safe-area-inset-top));width:84px;height:84px}
+.lvl #hint{right:14px}
+#push span{position:absolute;inset:9px;border-radius:50%;background:var(--paper);display:grid;place-content:center;justify-items:center;gap:1px}
+#push svg{width:34px;height:34px;fill:var(--ink)}
+#push.ready{animation:nudge .7s infinite}#push.ready span{background:var(--sun)}
+#push:not(.ready){box-shadow:none;cursor:default}
+#hint{position:absolute;left:14px;right:122px;margin:auto;bottom:calc(var(--tray,0px) + max(34px,calc(env(safe-area-inset-bottom) + 16px)));background:var(--ink);color:#fff;border-radius:16px;padding:10px 16px;text-align:center;max-width:330px;width:fit-content;transition:opacity .2s}
+#hint:empty{opacity:0}
+#mess{position:absolute;left:8px;right:8px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
+#mess button{position:relative;width:52px;height:52px;min-height:0;padding:3px;border-radius:14px;border-width:2.5px;box-shadow:0 3px 0 var(--ink);display:grid;place-items:center}
+#mess canvas{width:44px;height:40px;display:block}
+#mess b{position:absolute;right:-5px;top:-8px;background:var(--ink);color:#fff;border-radius:99px;padding:0 6px;font-size:13px;line-height:20px}#mess b:empty{display:none}
+#mess button[aria-pressed=true]{background:var(--sun);transform:translateY(-4px);box-shadow:0 7px 0 var(--ink)}
+#mess button[disabled]{opacity:.28;box-shadow:none}
+#stats{pointer-events:auto;background:none;border:0;box-shadow:none;min-height:44px;margin:-8px auto -14px;padding:8px 12px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row3 button{padding:10px 4px;font-size:15px}
+#turn{position:absolute;left:50%;top:clamp(118px,21vh,170px);transform:translateX(-50%);color:var(--ink);border:3px solid var(--ink);border-radius:99px;padding:5px 18px;white-space:nowrap;font-size:18px}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 32px));text-align:center}
+#title{top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(5vh,34px) 0 max(22px,env(safe-area-inset-bottom));pointer-events:none}
+#title button{pointer-events:auto}
+#title h1{font-size:clamp(58px,17vw,92px);line-height:.92;color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
+#title p{margin:14px auto 0;background:var(--ink);color:#fff;border-radius:16px;padding:9px 16px;width:max-content;max-width:100%;font-size:17px}
+.stack{display:grid;gap:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#over{bottom:max(18px,env(safe-area-inset-bottom));background:var(--paper);border:4px solid var(--ink);border-radius:28px;box-shadow:0 7px 0 var(--ink);padding:16px;animation:up .28s cubic-bezier(.2,1.4,.5,1)}
+#acts:has(#send[hidden]):has(#retry[hidden]){grid-template-columns:1fr}#over .big{font-size:34px}#over p{margin:5px 0 12px;font-size:16px;font-weight:700}
+#prog{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;text-align:left;font-size:14px;margin:0 0 14px}
+#prog canvas{width:52px;height:46px}
+#bar{height:12px;border:2.5px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:4px;background:#fff}#bar i{display:block;height:100%;background:var(--red)}
+.st{width:1em;height:1em;fill:var(--sun);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;overflow:visible}.st.no{fill:#d9d2c6}
+#stars{display:flex;justify-content:center;gap:8px;font-size:46px;margin:-46px 0 6px;height:46px}#stars .st{animation:pop .36s backwards cubic-bezier(.2,1.7,.5,1)}#stars .st:nth-child(2){margin-top:-10px;animation-delay:.14s}#stars .st:nth-child(3){animation-delay:.28s}
+#levels small{font-size:14px;margin-left:8px}#levels .st{vertical-align:-.12em}
+#map{inset:max(12px,env(safe-area-inset-top)) auto max(12px,env(safe-area-inset-bottom)) 50%;background:var(--paper);border:4px solid var(--ink);border-radius:28px;box-shadow:0 7px 0 var(--ink);display:flex;flex-direction:column;overflow:hidden}
+#map header{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-bottom:4px solid var(--ink)}#map header .big{font-size:26px}#mapn{flex:1;text-align:left;font-size:14px}#map header .ic{min-height:48px;box-shadow:none}
+#rooms{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;flex:1}.room{padding:10px 12px 14px;text-align:left;border-bottom:3px solid var(--ink)}.room>b{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:1px 12px;font-size:14px;margin-bottom:9px}.room.shut{opacity:.55}.room.shut>b{margin:0}
+.room>div{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.room button{padding:4px 0 3px;min-height:54px;font-size:18px;line-height:1.15;border-radius:14px;box-shadow:0 3px 0 var(--ink)}.room button span{display:flex;justify-content:center;gap:1px;font-size:13px;height:14px}.room button.now{background:var(--sun)}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+#pick{bottom:max(22px,env(safe-area-inset-bottom));background:var(--paper);border:4px solid var(--ink);border-radius:28px;box-shadow:0 7px 0 var(--ink);padding:18px}
+#pick .n{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+@keyframes bump{40%{transform:scale(1.18)}}
+@keyframes nudge{50%{transform:scale(1.09)}}
+@keyframes up{from{transform:translate(-50%,60px);opacity:0}}
+@media(max-height:640px){#num{font-size:56px}#title h1{font-size:54px}#over .big{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Kitchen bin with a pile of trash. Drag to aim, let go to drop."></canvas>
+<div id="hud" hidden>
+  <div id="tools">
+    <button class="ic" id="home" aria-label="Back to start"><svg viewBox="0 0 24 24"><path d="M4 12l8-8 8 8M7 10v9h10v-9"/></svg></button>
+    <button class="ic" id="redo" aria-label="Start this level again" hidden><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H7M10 2L7 5l3 3"/></svg></button>
+    <button class="ic" id="snd" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M17 9c1.6 1.7 1.6 4.300 0 6"/></svg></button>
+  </div>
+  <div id="score" aria-live="polite"><b class="big" id="num">0</b><span id="sub">things</span></div>
+  <button id="next" aria-label="Swap with the next thing"><canvas id="nc"></canvas>Swap</button>
+  <div id="turn" hidden></div>
+  <div id="hint" role="status"></div>
+  <div id="mess" hidden role="group" aria-label="Trash still to go in the bin"></div>
+  <button id="push" aria-label="Push the pile down"><span><svg viewBox="0 0 24 24"><path d="M7 2h10v9h4l-9 10L3 11h4z"/></svg><b id="pl">0/3</b></span></button>
+</div>
+<section id="title" class="sheet">
+  <div><h1>Not My Turn</h1><p id="lead">Get all the trash in the bin. If anything hits the floor, you take it out.</p></div>
+  <div class="stack">
+    <button class="go" id="play">Play</button>
+    <button id="levels">Levels</button>
+    <div class="row3"><button id="other">Endless</button><button id="daily">Daily pile</button><button id="pass">Friends</button></div>
+    <button id="stats">Anonymous play stats: on</button>
+  </div>
+</section>
+<section id="pick" class="sheet" hidden>
+  <b class="big" style="font-size:26px">How many flatmates?</b>
+  <div class="n"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
+  <button id="back">Back</button>
+</section>
+<section id="map" class="sheet" hidden>
+  <header><b class="big">Levels</b><span id="mapn"></span><button class="ic" id="mapback" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="rooms"></div>
+</section>
+<section id="over" class="sheet" hidden>
+  <div id="stars" aria-hidden="true"></div>
+  <b class="big" id="ot"></b><p id="om"></p>
+  <div id="prog"><canvas id="pc"></canvas><div><span id="pt"></span><div id="bar"><i></i></div></div></div>
+  <div class="stack"><button class="go" id="again">Again</button>
+  <div class="row" id="acts"><button id="retry">Play it again</button><button id="send">Send this pile</button><button id="copy">Copy result</button></div>
+  <button id="menu">Menu</button></div>
+</section>
+<script src="track.js"></script>
+<script src="planck.min.js"></script>
+<script src="core.js"></script>
+<script src="levels.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
